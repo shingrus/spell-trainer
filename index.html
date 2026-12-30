@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Spellbook — Hand tracking</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // A module that fails to load leaves Start dead, so say so.
+    function loadFailed() {
+      const show = () => {
+        document.getElementById('error').textContent = 'Could not load the page. Reload to try again.';
+        document.getElementById('start').disabled = true;
+      };
+      if (document.readyState === 'loading') addEventListener('DOMContentLoaded', show);
+      else show();
+    }
+    // A syntax error in an imported module raises no error on the script element. Modules have run
+    // by the time `load` fires, so a missing flag then means that they never did.
+    addEventListener('load', () => {
+      if (!window.spellbookReady) loadFailed();
+    });
+  </script>
+  <script type="module" src="js/main.js" onerror="loadFailed()"></script>
+</head>
+<body>
+  <h1 class="visually-hidden">Spellbook</h1>
+
+  <main>
+    <video id="video" autoplay muted playsinline></video>
+    <canvas id="overlay"></canvas>
+    <canvas id="effects" aria-hidden="true"></canvas>
+    <section id="spells" aria-label="Spells" hidden>
+      <article class="spell" data-spell="fireball">
+        <h2>Fireball</h2>
+        <span class="count"></span>
+        <canvas class="hint" role="img" aria-label="Hold an invisible ball between both hands, stroke it, then push it toward the camera"></canvas>
+        <ol>
+          <li class="chip">Hold</li>
+          <li class="chip">Stroke</li>
+          <li class="chip">Throw</li>
+        </ol>
+      </article>
+      <article class="spell" data-spell="lightning">
+        <h2>Lightning</h2>
+        <span class="count"></span>
+        <canvas class="hint" role="img" aria-label="Pinch thumb and index like an OK sign, other fingers straight, draw a Z, then open the pinch"></canvas>
+        <ol>
+          <li class="chip">Pinch</li>
+          <li class="chip">Zig</li>
+          <li class="chip">Zag</li>
+          <li class="chip">Release</li>
+        </ol>
+      </article>
+      <article class="spell" data-spell="frost">
+        <h2>Frost</h2>
+        <span class="count"></span>
+        <canvas class="hint" role="img" aria-label="Wiggle the fingers of an open hand, close it into a fist, then spring it open"></canvas>
+        <ol>
+          <li class="chip">Wiggle</li>
+          <li class="chip">Fist</li>
+          <li class="chip">Release</li>
+        </ol>
+      </article>
+    </section>
+    <section id="start-panel">
+      <p>Show your hands to the camera to see their joints and bones.<br>The video never leaves your device.</p>
+      <button id="start" type="button">Start camera</button>
+      <button id="cancel" type="button" hidden>Cancel</button>
+      <p id="status" role="status"></p>
+      <p id="error" role="alert"></p>
+      <noscript>This page needs JavaScript.</noscript>
+    </section>
+    <p id="watermark" aria-hidden="true">spell-trainer.pages.dev</p>
+    <p id="announcer" class="visually-hidden" aria-live="polite"></p>
+    <aside id="debug" aria-label="Diagnostics" hidden>
+      <p>
+        <button id="record" type="button">Record 10 s</button>
+        <button id="record-stop" type="button" disabled>Stop &amp; save</button>
+        <span id="rec" hidden></span>
+      </p>
+      <p>Saves hand points only, no video.</p>
+      <pre id="debug-text">Waiting for the camera.</pre>
+    </aside>
+  </main>
+
+  <footer id="hud" hidden>
+    <span class="stat">FPS <span id="fps">0</span></span>
+    <span class="stat">Hands <span id="hands">0</span></span>
+    <label><input id="toggle-video" type="checkbox" checked> Video</label>
+    <label><input id="toggle-indices" type="checkbox"> Indices</label>
+    <label><input id="toggle-spells" type="checkbox" checked> Spells</label>
+    <button id="stop" type="button">Stop camera</button>
+  </footer>
+</body>
+</html>
