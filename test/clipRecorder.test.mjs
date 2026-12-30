@@ -15,7 +15,11 @@ function element(extra = {}) {
   };
 }
 
-const context = () => new Proxy({}, { get: (target, key) => target[key] ?? (() => {}) });
+const context = () =>
+  new Proxy(
+    { measureText: () => ({ width: 100 }) },
+    { get: (target, key) => target[key] ?? (() => {}) },
+  );
 const canvasElement = () => ({
   width: 300,
   height: 150,

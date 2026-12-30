@@ -13,21 +13,32 @@ const REVOKE_AFTER_SAVE_MS = 60_000;
 
 const even = (n) => Math.max(2, 2 * Math.round(n / 2));
 
-// The address, rendered once per clip to be laid along its bottom edge: the shadow is costly.
+// The address, rendered once per clip to be laid over the bottom of every frame: the shadow is costly.
+// It stands clear of the edge, where social apps lay their own UI and crop.
 function renderWatermark(width, height) {
-  const size = Math.min(width / 18, height / 16);
+  const font = (px) => `600 ${px}px system-ui, -apple-system, sans-serif`;
   const canvas = document.createElement('canvas');
   canvas.width = width;
-  canvas.height = Math.ceil(size * 2);
-  const ctx = canvas.getContext('2d');
-  ctx.font = `600 ${size}px system-ui, -apple-system, sans-serif`;
+  let ctx = canvas.getContext('2d');
+  // Measured near the size it will have: the system font's spacing changes with the size.
+  const probe = width / 16;
+  ctx.font = font(probe);
+  // 89% of the width, unless that makes a line too tall, as on a landscape clip.
+  const size = Math.min((probe * width * 0.89) / ctx.measureText(ADDRESS).width, height * 0.09);
+  const blur = size * 0.25;
+  const offset = size * 0.05;
+  const lift = height * 0.095; // from the bottom of the frame up to the baseline
+  // Reaches down to the bottom of the frame, with room above the letters for the shadow.
+  canvas.height = Math.ceil(lift + size + blur + offset);
+  ctx = canvas.getContext('2d'); // resizing has reset its state
+  ctx.font = font(size);
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'bottom';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
   ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-  ctx.shadowBlur = size * 0.25;
-  ctx.shadowOffsetY = size * 0.05;
-  ctx.fillText(ADDRESS, width / 2, canvas.height - size * 0.45, width * 0.94);
+  ctx.shadowBlur = blur;
+  ctx.shadowOffsetY = offset;
+  ctx.fillText(ADDRESS, width / 2, canvas.height - lift, width * 0.9);
   return canvas;
 }
 
