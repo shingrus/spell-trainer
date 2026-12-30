@@ -40,7 +40,7 @@ main {
   min-height: 0;
 }
 
-video,
+#video,
 main > canvas {
   position: absolute;
   inset: 0;
@@ -48,7 +48,7 @@ main > canvas {
   height: 100%;
 }
 
-video {
+#video {
   object-fit: contain;
   transform: scaleX(-1);
 }
@@ -386,6 +386,131 @@ input {
   .spell.cast {
     animation: none;
     border-color: var(--spell);
+  }
+}
+
+/* Recording a clip. */
+#clip-rec {
+  position: absolute;
+  top: var(--top);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #07060cbf;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+#clip-rec::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5a6e;
+  animation: rec-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes rec-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* The clip of the last cast: in a corner clear of the cards and the watermark. */
+#clip {
+  position: absolute;
+  top: var(--top);
+  left: max(8px, env(safe-area-inset-left));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 224px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #100e1ae6;
+}
+
+#clip-video {
+  display: block;
+  width: 100%;
+  max-height: 26vh;
+  border-radius: 9px;
+  background: var(--bg);
+  object-fit: contain;
+}
+
+#clip p {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+#clip p button {
+  flex: 1;
+  padding: 3px 8px;
+  font-size: 13px;
+}
+
+#clip-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: #07060ccc;
+  line-height: 1;
+}
+
+@media (max-width: 700px), (max-height: 460px) {
+  #clip {
+    width: 144px;
+  }
+
+  #clip-video {
+    max-height: 22vh;
+  }
+
+  #clip p button {
+    min-height: 36px;
+    padding: 3px 4px;
+  }
+}
+
+/* Narrow phones: the card reaches the middle, so REC moves to the other corner. */
+@media (max-width: 420px) {
+  #clip-rec {
+    right: max(8px, env(safe-area-inset-right));
+    left: auto;
+    transform: none;
+  }
+
+  main:has(> #debug:not([hidden])) > #clip-rec {
+    right: auto;
+    left: max(8px, env(safe-area-inset-left));
+  }
+}
+
+/* With ?debug the diagnostics have the left corner. */
+main:has(> #debug:not([hidden])) > #clip {
+  right: max(8px, env(safe-area-inset-right));
+  left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #clip-rec::before {
+    animation: none;
   }
 }
 

@@ -5,6 +5,7 @@ import { createEffects } from './effects.js';
 import { createHints } from './hints.js';
 import { createPanel } from './panel.js';
 import { createDebug } from './debug.js';
+import { createClips } from './clip.js';
 
 const $ = (id) => document.getElementById(id);
 const video = $('video');
@@ -32,6 +33,24 @@ const engine = createSpellEngine({ debug: debugging });
 const panel = createPanel(spellsPanel, $('announcer'));
 const getViewRect = () => viewRect(effectsCanvas, video.videoWidth, video.videoHeight);
 const effects = createEffects(effectsCanvas, getViewRect);
+// Null where the browser cannot record video.
+const clips = createClips(
+  { video, overlay: canvas, effects: effectsCanvas },
+  {
+    badge: $('clip-rec'),
+    card: $('clip'),
+    preview: $('clip-video'),
+    share: $('clip-share'),
+    save: $('clip-save'),
+    close: $('clip-close'),
+    // A region of its own, so that "Clip ready" and the news of a cast do not overwrite each other.
+    announcer: $('clip-announcer'),
+    closed: () =>
+      [stopButton, startButton, cancelButton]
+        .find((button) => !button.disabled && !button.closest('[hidden]'))
+        ?.focus(),
+  },
+);
 createHints(
   Object.fromEntries(
     [...spellsPanel.querySelectorAll('[data-spell]')].map((card) => [
@@ -82,7 +101,15 @@ function showActive() {
   );
 }
 
+if (clips) {
+  engine.onProgress(clips.progress);
+  engine.onCast(clips.cast);
+  engine.onFizzle(clips.fizzle);
+}
+
 function stopSpells() {
+  // First, so that a clip with a cast in it is kept before the effects are cleared.
+  clips?.finish();
   engine.reset();
   effects.clear();
 }
@@ -114,6 +141,7 @@ tracker.onFrame((frame) => {
   if (!spellsToggle.checked) return;
   engine.update(frame);
   showActive();
+  clips?.tick();
 });
 
 const debug = debugging

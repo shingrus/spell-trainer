@@ -72,6 +72,15 @@ Distances are measured in palm lengths, so they follow the size of your hands.
 Thresholds are constants at the top of `js/sphere.js`, `js/frost.js`, `js/strike.js`, `js/pinch.js`, `js/zigzag.js`, `js/spells.js` and
 `js/pose.js`.
 
+## Clips
+
+Every cast is recorded as a short video. Recording starts with the first step of a spell (a red **REC** shows),
+runs for about 2 s after the cast, and is thrown away if the attempt ends without one; a clip is at most 20 s.
+The clip holds the camera picture as the stage shows it (mirrored, with the hand skeleton and the effects, plus
+the site's address), with no sound and none of the page's controls. A preview appears in a corner with **Share** (where the
+browser can share files), **Save** and a close button; the next clip replaces it. Clips stay in your browser:
+nothing is uploaded. Browsers without `MediaRecorder` or `canvas.captureStream` simply record nothing.
+
 ## Debugging
 
 Open http://localhost:8791/?debug. A panel in the top left shows, for every camera frame:
@@ -120,6 +129,7 @@ each near-push did not cast, how far Frost got and what dropped Lightning. `--fr
 - `js/particles.js`, `js/sprites.js` — the capped particle pool and the pre-rendered glows.
 - `js/hints.js` — the animated hand hints.
 - `js/panel.js` — spell cards.
+- `js/clipLogic.js`, `js/clip.js` — when to record a clip of a cast, and the recorder and preview card.
 - `js/debug.js`, `js/debugText.js`, `js/recording.js` — the `?debug` panel, its text and the recording format.
 - `tools/replay.mjs` — replays a recording in Node.
 - `js/main.js` — wiring.
