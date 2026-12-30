@@ -82,6 +82,10 @@
       <p id="status" role="status"></p>
       <p id="error" role="alert"></p>
       <noscript>This page needs JavaScript.</noscript>
+      <div id="start-links">
+        <a id="how-link" href="#how">How it works</a>
+        <a id="github-link" href="https://github.com/shingrus/spell-trainer" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
     </section>
     <p id="watermark" aria-hidden="true">spell-trainer.pages.dev</p>
     <p id="announcer" class="visually-hidden" aria-live="polite"></p>
@@ -104,5 +108,84 @@
     <label><input id="toggle-spells" type="checkbox" checked> Spells</label>
     <button id="stop" type="button">Stop camera</button>
   </footer>
+  <section id="how" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <p>Spell Trainer finds your hands in the camera picture, reads gestures from the positions of their joints,
+      and draws the result over the mirrored video.</p>
+    <figure>
+      <div class="photo">
+        <img src="img/tracking.webp" width="1487" height="1250" loading="lazy" decoding="async"
+          alt="A screenshot of the app: a person holds up both hands, each with a tracked skeleton drawn over it, cyan on the left and orange on the right, with a fireball between them.">
+        <div class="callouts" aria-hidden="true">
+          <svg>
+            <line class="right" x1="53.8%" y1="37.4%" x2="71%" y2="15%"/>
+            <line class="right" x1="64.1%" y1="65.8%" x2="86%" y2="58%"/>
+            <line class="right" x1="68.5%" y1="76.6%" x2="81%" y2="91%"/>
+            <line class="left" x1="33.6%" y1="97.6%" x2="54%" y2="91%"/>
+            <line class="right" x1="45.7%" y1="72.8%" x2="15%" y2="45%"/>
+          </svg>
+          <span class="pin right" style="--x: 53.8%; --y: 37.4%">1</span>
+          <span class="tag" style="--x: 71%; --y: 15%">21 landmarks on each hand</span>
+          <span class="pin right" style="--x: 64.1%; --y: 65.8%">2</span>
+          <span class="tag" style="--x: 86%; --y: 58%">Bones join landmarks</span>
+          <span class="pin right" style="--x: 68.5%; --y: 76.6%">3</span>
+          <span class="tag" style="--x: 81%; --y: 91%">Wrist: landmark 0</span>
+          <span class="pin word left" style="--x: 30.4%; --y: 97.6%" data-number="4"></span>
+          <span class="tag" style="--x: 54%; --y: 91%">Which hand: Left or Right</span>
+          <span class="pin right" style="--x: 45.7%; --y: 72.8%">5</span>
+          <span class="tag" style="--x: 15%; --y: 45%">Effect on its own canvas</span>
+        </div>
+      </div>
+      <ol class="legend">
+        <li>21 landmarks on each hand</li>
+        <li>Bones join landmarks</li>
+        <li>Wrist: landmark 0</li>
+        <li>Which hand: Left or Right</li>
+        <li>Effect on its own canvas</li>
+      </ol>
+    </figure>
+
+    <h3>Camera</h3>
+    <p>The page asks for the front camera, ideally at 1280×720, and no microphone. Video frames are processed in
+      your browser and are not uploaded.</p>
+
+    <h3>Hand tracking</h3>
+    <p><a href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker" target="_blank"
+      rel="noopener noreferrer">MediaPipe Hand Landmarker</a> (<code>@mediapipe/tasks-vision</code> 0.10.35) finds
+      up to two hands and places 21 landmarks on each. The library is loaded from jsDelivr and the model,
+      <code>hand_landmarker.task</code>, from Google’s storage. It tries the GPU first and falls back to the CPU.</p>
+
+    <h3>Each frame</h3>
+    <p>A new video frame goes to the model, which returns the landmarks. The skeleton is drawn on one 2D canvas.
+      While Spells is on, the gesture engine also reads the landmarks, and the effects are drawn on a second canvas.
+      The model reads the unmirrored camera image, so “Left” and “Right” mean your actual hands; only the display
+      is mirrored.</p>
+
+    <h3>Gestures</h3>
+    <p>There is no separate gesture model. Each spell is a set of rules about where the landmarks are and how they
+      move over time, such as how far fingers bend and distances measured in palm lengths.</p>
+    <ul>
+      <li><strong>Fireball</strong> (two hands): hold an invisible ball between them, stroke it, then push it
+        toward the camera or fling your hands apart.</li>
+      <li><strong>Lightning</strong> (one hand): pinch thumb and index finger, draw a Z, then open the pinch.</li>
+      <li><strong>Frost</strong> (one hand): wiggle the fingers of an open hand, close it into a fist, then spring
+        it open.</li>
+    </ul>
+
+    <h3>Clips</h3>
+    <p>Where the browser can record video, a cast is recorded as a short silent clip with the skeleton, the effects,
+      the site’s address and, unless Video is off, the camera picture. It is not uploaded: save it, or share it where
+      the browser allows, before the next clip replaces it or you close it.</p>
+
+    <h3>Debugging</h3>
+    <p>Add <code>?debug</code> to the address to see the numbers behind the recognition, and to record up to 10
+      seconds of hand points (no video) to a JSON file, which also holds your browser’s user-agent string, the video
+      size and the start time.</p>
+
+    <h3>Code</h3>
+    <p>There is no build step: the site is plain HTML, CSS and JavaScript ES modules.
+      <a href="https://github.com/shingrus/spell-trainer" target="_blank" rel="noopener noreferrer">Source code on
+      GitHub</a></p>
+  </section>
 </body>
 </html>
